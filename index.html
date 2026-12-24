@@ -44,7 +44,6 @@
             box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
         }
 
-        /* Background Elements */
         .sun {
             position: absolute;
             top: 40px;
@@ -87,7 +86,6 @@
             box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2);
         }
 
-        /* Monkey */
         .monkey {
             position: absolute;
             bottom: 20px;
@@ -183,7 +181,7 @@
             background: #333;
             border: 2px solid #000;
             transition: all 0.3s ease;
-            border-radius: 0 0 20px 20px; /* Default neutral/smile */
+            border-radius: 0 0 20px 20px;
             z-index: 7;
         }
         .monkey-mouth.happy {
@@ -197,15 +195,14 @@
             bottom: 30px;
         }
 
-        /* Fruit Stack */
         #stack-wrapper {
             position: absolute;
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
             width: 100px;
-            height: 200px; /* Max visual height */
-            z-index: 4; /* In front of body, behind head */
+            height: 200px;
+            z-index: 4;
         }
         #fruit-stack {
             position: absolute;
@@ -218,7 +215,6 @@
             box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
         }
 
-        /* Falling Words */
         .word {
             position: absolute;
             font-size: 22px;
@@ -244,6 +240,41 @@
             transform: scale(1.15);
             box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(0,0,0,0.3);
             border: 3px solid #fff;
+        }
+
+        /* Letter tracking styles */
+        .word .typed {
+            color: #FFD700;
+            text-shadow: 0 0 8px #FFD700;
+        }
+        .word .remaining {
+            color: rgba(255,255,255,0.6);
+            text-shadow: none;
+        }
+        .word.fruit-yellow .typed,
+        .word.fruit-green .typed {
+            color: #333;
+            text-shadow: none;
+        }
+        .word.fruit-yellow .remaining,
+        .word.fruit-green .remaining {
+            color: rgba(0,0,0,0.4);
+        }
+
+        .word.error {
+            background: #ff0000 !important;
+            border: 3px solid #fff;
+            animation: shake 0.3s;
+        }
+        .word.error .typed,
+        .word.error .remaining {
+            color: #fff !important;
+            text-shadow: 0 0 8px #fff;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) scale(1.15); }
+            25% { transform: translateX(-6px) scale(1.15); }
+            75% { transform: translateX(6px) scale(1.15); }
         }
 
         #flash-overlay {
@@ -308,7 +339,6 @@
     </div>
 
     <div id="game-area">
-        <!-- Background Decor -->
         <div class="sun"></div>
         <div class="tree" style="left: 20px;">
             <div class="tree-leaves"></div>
@@ -321,7 +351,6 @@
         <div class="bush" style="left: -20px;"></div>
         <div class="bush" style="right: -40px; width: 200px;"></div>
 
-        <!-- Monkey & Stack -->
         <div id="stack-wrapper">
             <div id="fruit-stack"></div>
         </div>
@@ -343,14 +372,12 @@
 
         <div id="flash-overlay"></div>
 
-        <!-- Start Screen -->
         <div id="start-screen" class="overlay">
             <h1>Jungle Word Catch</h1>
             <p>Type the falling fruits before they reach the monkey! If you miss them, the fruit pile will grow. Don't let it reach his mouth! Reach 2000 points to win!</p>
             <button onclick="startGame()">Start Game</button>
         </div>
 
-        <!-- Game Over Screen -->
         <div id="game-over-screen" class="overlay hidden">
             <h1 id="end-title">Game Over!</h1>
             <p id="game-over-message"></p>
@@ -360,7 +387,6 @@
     </div>
 
     <script>
-        // Large list of 150 common words
         const wordList = [
             "apple", "banana", "mango", "grape", "peach", "plum", "lemon", "melon", "berry", "papaya",
             "coconut", "kiwi", "cherry", "guava", "lime", "orange", "pear", "fig", "date", "olive",
@@ -400,16 +426,34 @@
         let gameRunning = false;
         let spawnInterval;
         let gameLoop;
+        let wordsTyped = 0;
+        let difficultyLevel = 0;
+
+        // These are now let so difficulty can change them
+        let dropSpeed = 1.8;
+        let spawnRate = 2000;
 
         const LANES = 3;
-        const DROP_SPEED = 1.8; 
-        const SPAWN_RATE = 2000; 
+
+        function applyDifficulty() {
+            // Cap drop speed at 4.0, spawn rate at 800ms
+            dropSpeed = Math.min(4.0, 1.8 + difficultyLevel * 0.3);
+            spawnRate = Math.max(800, 2000 - difficultyLevel * 150);
+            
+            // Restart spawn interval with new rate
+            clearInterval(spawnInterval);
+            spawnInterval = setInterval(spawnWord, spawnRate);
+        }
 
         function startGame() {
             activeWords = [];
             score = 0;
             stackHeight = 0;
             currentInput = "";
+            wordsTyped = 0;
+            difficultyLevel = 0;
+            dropSpeed = 1.8;
+            spawnRate = 2000;
             gameRunning = true;
             scoreEl.innerText = score;
             updateStack();
@@ -419,7 +463,7 @@
             
             document.querySelectorAll('.word').forEach(el => el.remove());
 
-            spawnInterval = setInterval(spawnWord, SPAWN_RATE);
+            spawnInterval = setInterval(spawnWord, spawnRate);
             gameLoop = setInterval(update, 30);
         }
 
@@ -462,18 +506,16 @@
             if (!gameRunning) return;
 
             const areaHeight = gameArea.clientHeight;
-            // Max stack height is 200px (matches CSS wrapper)
             const maxStackPx = 200; 
             const currentStackPx = (stackHeight / 100) * maxStackPx;
 
             for (let i = activeWords.length - 1; i >= 0; i--) {
                 let word = activeWords[i];
-                word.y += DROP_SPEED;
+                word.y += dropSpeed;
                 word.el.style.top = word.y + 'px';
 
-                // Hit the stack or bottom
                 if (word.y + 40 >= areaHeight - currentStackPx - 50) {
-                    stackHeight = Math.min(100, stackHeight + 8); // STRICT CAP AT 100
+                    stackHeight = Math.min(100, stackHeight + 8);
                     word.el.remove();
                     activeWords.splice(i, 1);
                     updateStack();
@@ -524,6 +566,19 @@
             setTimeout(() => flashOverlay.classList.remove('active'), 150);
         }
 
+        function getTargetWord() {
+            if (currentInput.length === 0) return null;
+            let target = null;
+            let lowestY = -1;
+            for (let word of activeWords) {
+                if (word.text.startsWith(currentInput) && word.y > lowestY) {
+                    lowestY = word.y;
+                    target = word;
+                }
+            }
+            return target;
+        }
+
         document.addEventListener('keydown', (e) => {
             if (!gameRunning) return;
 
@@ -546,6 +601,13 @@
                     if (targetWord) {
                         score += targetWord.text.length * 10;
                         scoreEl.innerText = score;
+                        wordsTyped++;
+                        
+                        // Increase difficulty every 5 words
+                        if (wordsTyped % 5 === 0) {
+                            difficultyLevel++;
+                            applyDifficulty();
+                        }
                         
                         targetWord.el.remove();
                         activeWords = activeWords.filter(w => w !== targetWord);
@@ -553,12 +615,17 @@
                         
                         setMonkeyMood('happy');
 
-                        // Check win condition
                         if (score >= 2000) {
                             winGame();
                         }
                     }
                 } else {
+                    // Mistype: flash the word you were targeting in red
+                    let previousTarget = getTargetWord();
+                    if (previousTarget) {
+                        previousTarget.el.classList.add('error');
+                        setTimeout(() => previousTarget.el.classList.remove('error'), 400);
+                    }
                     currentInput = "";
                     flashError();
                 }
@@ -569,9 +636,15 @@
 
         function updateWordHighlights() {
             for (let word of activeWords) {
-                word.el.classList.remove('matching');
+                word.el.classList.remove('matching', 'error');
+                word.el.innerHTML = word.text; // Reset display
+                
                 if (currentInput.length > 0 && word.text.startsWith(currentInput)) {
                     word.el.classList.add('matching');
+                    // Split into typed (gold) and remaining (dim)
+                    const typed = word.text.substring(0, currentInput.length);
+                    const remaining = word.text.substring(currentInput.length);
+                    word.el.innerHTML = `<span class="typed">${typed}</span><span class="remaining">${remaining}</span>`;
                 }
             }
         }
