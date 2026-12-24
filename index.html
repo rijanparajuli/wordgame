@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jungle Word Catch</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #222;
+            font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+        }
+
+        #ui {
+            width: 100%;
+            max-width: 800px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: bold;
+            box-sizing: border-box;
+            z-index: 10;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #FFD700;
+        }
+
+        #game-area {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            flex: 1;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 40%, #90EE90 100%);
+            border: 4px solid #006400;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        /* Background Elements */
+        .sun {
+            position: absolute;
+            top: 40px;
+            right: 60px;
+            width: 60px;
+            height: 60px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 40px #FFD700;
+            z-index: 1;
+        }
+        .tree {
+            position: absolute;
+            bottom: 0;
+            z-index: 1;
+        }
+        .tree-trunk {
+            width: 30px;
+            height: 150px;
+            background: #5C4033;
+            margin: 0 auto;
+        }
+        .tree-leaves {
+            width: 120px;
+            height: 120px;
+            background: #228B22;
+            border-radius: 50%;
+            position: relative;
+            left: -45px;
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2);
+        }
+        .bush {
+            position: absolute;
+            bottom: 0;
+            width: 180px;
+            height: 70px;
+            background: #32CD32;
+            border-radius: 50% 50% 0 0;
+            z-index: 2;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Monkey */
+        .monkey {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 220px;
+            z-index: 3;
+        }
+        .monkey-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            background: #654321;
+            border-radius: 50% 50% 40% 40%;
+            z-index: 3;
+        }
+        .monkey-belly {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: #D2B48C;
+            border-radius: 50%;
+            z-index: 4;
+        }
+        .monkey-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 130px;
+            background: #654321;
+            border-radius: 50% 50% 40% 40%;
+            z-index: 5;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .monkey-ear {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #654321;
+            border-radius: 50%;
+            top: 30px;
+            z-index: 4;
+        }
+        .ear-left { left: -15px; }
+        .ear-right { right: -15px; }
+        .ear-inner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #D2B48C;
+            border-radius: 50%;
+            top: 10px;
+            left: 10px;
+        }
+        .monkey-face {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 90px;
+            background: #D2B48C;
+            border-radius: 50% 50% 40% 40%;
+            z-index: 6;
+        }
+        .monkey-eye {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #000;
+            border-radius: 50%;
+            top: 25px;
+        }
+        .eye-left { left: 20px; }
+        .eye-right { right: 20px; }
+        
+        .monkey-mouth {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background: #333;
+            border: 2px solid #000;
+            transition: all 0.3s ease;
+            border-radius: 0 0 20px 20px; /* Default neutral/smile */
+            z-index: 7;
+        }
+        .monkey-mouth.happy {
+            border-radius: 0 0 20px 20px;
+            background: #ff6666;
+            height: 25px;
+        }
+        .monkey-mouth.sad {
+            border-radius: 20px 20px 0 0;
+            background: #333;
+            bottom: 30px;
+        }
+
+        /* Fruit Stack */
+        #stack-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 200px; /* Max visual height */
+            z-index: 4; /* In front of body, behind head */
+        }
+        #fruit-stack {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(to top, #FF4500, #FFD700, #32CD32, #FF69B4);
+            border-radius: 15px 15px 0 0;
+            transition: height 0.4s ease-out;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* Falling Words */
+        .word {
+            position: absolute;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3), inset 0 -3px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+            user-select: none;
+            z-index: 5;
+        }
+        
+        .fruit-red { background: linear-gradient(135deg, #FF3333, #CC0000); }
+        .fruit-yellow { background: linear-gradient(135deg, #FFFF33, #FFCC00); color: #333; text-shadow: none;}
+        .fruit-purple { background: linear-gradient(135deg, #9933FF, #6600CC); }
+        .fruit-orange { background: linear-gradient(135deg, #FF9933, #FF6600); }
+        .fruit-green { background: linear-gradient(135deg, #33FF33, #00CC00); color: #333; text-shadow: none;}
+        .fruit-pink { background: linear-gradient(135deg, #FF66B2, #FF1A8C); }
+
+        .word.matching {
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(0,0,0,0.3);
+            border: 3px solid #fff;
+        }
+
+        #flash-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 0, 0, 0.2);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.1s;
+            z-index: 50;
+        }
+        #flash-overlay.active { opacity: 1; }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 50, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .overlay h1 {
+            font-size: 48px;
+            color: #FFD700;
+            text-shadow: 3px 3px 0 #006400, 5px 5px 10px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        .overlay p {
+            font-size: 22px;
+            max-width: 500px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        .overlay button {
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #006400;
+            border: 4px solid #006400;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+        .overlay button:hover { transform: scale(1.05); }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <div>SCORE: <span id="score">0</span> / 2000</div>
+        <div>DANGER: <span id="stack-level">0</span>%</div>
+    </div>
+
+    <div id="game-area">
+        <!-- Background Decor -->
+        <div class="sun"></div>
+        <div class="tree" style="left: 20px;">
+            <div class="tree-leaves"></div>
+            <div class="tree-trunk"></div>
+        </div>
+        <div class="tree" style="right: 40px; transform: scale(0.8);">
+            <div class="tree-leaves"></div>
+            <div class="tree-trunk"></div>
+        </div>
+        <div class="bush" style="left: -20px;"></div>
+        <div class="bush" style="right: -40px; width: 200px;"></div>
+
+        <!-- Monkey & Stack -->
+        <div id="stack-wrapper">
+            <div id="fruit-stack"></div>
+        </div>
+        
+        <div class="monkey">
+            <div class="monkey-body">
+                <div class="monkey-belly"></div>
+            </div>
+            <div class="monkey-head">
+                <div class="monkey-ear ear-left"><div class="ear-inner"></div></div>
+                <div class="monkey-ear ear-right"><div class="ear-inner"></div></div>
+                <div class="monkey-face">
+                    <div class="monkey-eye eye-left"></div>
+                    <div class="monkey-eye eye-right"></div>
+                    <div class="monkey-mouth" id="monkey-mouth"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="flash-overlay"></div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="overlay">
+            <h1>Jungle Word Catch</h1>
+            <p>Type the falling fruits before they reach the monkey! If you miss them, the fruit pile will grow. Don't let it reach his mouth! Reach 2000 points to win!</p>
+            <button onclick="startGame()">Start Game</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="overlay hidden">
+            <h1 id="end-title">Game Over!</h1>
+            <p id="game-over-message"></p>
+            <p>Final Score: <span id="final-score" style="color: #FFD700; font-weight: bold;">0</span></p>
+            <button onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Large list of 150 common words
+        const wordList = [
+            "apple", "banana", "mango", "grape", "peach", "plum", "lemon", "melon", "berry", "papaya",
+            "coconut", "kiwi", "cherry", "guava", "lime", "orange", "pear", "fig", "date", "olive",
+            "run", "jump", "walk", "swim", "fly", "crawl", "hop", "skip", "dance", "sing",
+            "happy", "sad", "angry", "glad", "mad", "bad", "good", "great", "nice", "cool",
+            "dog", "cat", "bird", "fish", "lion", "tiger", "bear", "wolf", "fox", "deer",
+            "tree", "leaf", "branch", "root", "bark", "wood", "forest", "jungle", "vine", "moss",
+            "sun", "moon", "star", "sky", "cloud", "rain", "snow", "wind", "storm", "light",
+            "red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown",
+            "house", "car", "bus", "train", "plane", "boat", "ship", "bike", "truck", "road",
+            "book", "pen", "desk", "chair", "table", "lamp", "door", "window", "wall", "roof",
+            "food", "water", "milk", "bread", "rice", "meat", "egg", "cheese", "soup", "cake",
+            "play", "game", "toy", "ball", "doll", "block", "puzzle", "card", "race", "win",
+            "school", "class", "read", "write", "math", "test", "learn", "study", "think", "know",
+            "friend", "family", "mother", "father", "sister", "brother", "baby", "child", "boy", "girl",
+            "time", "day", "night", "morning", "evening", "week", "month", "year", "today", "now"
+        ];
+        
+        const fruitColors = ["fruit-red", "fruit-yellow", "fruit-purple", "fruit-orange", "fruit-green", "fruit-pink"];
+
+        const gameArea = document.getElementById('game-area');
+        const stackEl = document.getElementById('fruit-stack');
+        const scoreEl = document.getElementById('score');
+        const stackLevelEl = document.getElementById('stack-level');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const gameOverMessage = document.getElementById('game-over-message');
+        const finalScoreEl = document.getElementById('final-score');
+        const flashOverlay = document.getElementById('flash-overlay');
+        const monkeyMouth = document.getElementById('monkey-mouth');
+        const endTitle = document.getElementById('end-title');
+
+        let activeWords = [];
+        let score = 0;
+        let stackHeight = 0;
+        let currentInput = "";
+        let gameRunning = false;
+        let spawnInterval;
+        let gameLoop;
+
+        const LANES = 3;
+        const DROP_SPEED = 1.0; 
+        const SPAWN_RATE = 2500; 
+
+        function startGame() {
+            activeWords = [];
+            score = 0;
+            stackHeight = 0;
+            currentInput = "";
+            gameRunning = true;
+            scoreEl.innerText = score;
+            updateStack();
+            
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            
+            document.querySelectorAll('.word').forEach(el => el.remove());
+
+            spawnInterval = setInterval(spawnWord, SPAWN_RATE);
+            gameLoop = setInterval(update, 30);
+        }
+
+        function restartGame() {
+            clearInterval(spawnInterval);
+            clearInterval(gameLoop);
+            startGame();
+        }
+
+        function spawnWord() {
+            if (!gameRunning) return;
+            
+            const text = wordList[Math.floor(Math.random() * wordList.length)];
+            const color = fruitColors[Math.floor(Math.random() * fruitColors.length)];
+            const lane = Math.floor(Math.random() * LANES);
+            const laneWidth = (gameArea.clientWidth - 60) / LANES; 
+            
+            const isBlocked = activeWords.some(w => w.lane === lane && w.y < 100);
+            if (isBlocked) return;
+
+            const el = document.createElement('div');
+            el.className = `word ${color}`;
+            el.innerText = text;
+            
+            const textWidth = text.length * 13; 
+            const xOffset = 30; 
+            el.style.left = (xOffset + lane * laneWidth + laneWidth/2 - textWidth/2) + 'px';
+            el.style.top = '-50px';
+            gameArea.appendChild(el);
+
+            activeWords.push({
+                text: text,
+                el: el,
+                y: -50,
+                lane: lane
+            });
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            const areaHeight = gameArea.clientHeight;
+            // Max stack height is 200px (matches CSS wrapper)
+            const maxStackPx = 200; 
+            const currentStackPx = (stackHeight / 100) * maxStackPx;
+
+            for (let i = activeWords.length - 1; i >= 0; i--) {
+                let word = activeWords[i];
+                word.y += DROP_SPEED;
+                word.el.style.top = word.y + 'px';
+
+                // Hit the stack or bottom
+                if (word.y + 40 >= areaHeight - currentStackPx - 50) {
+                    stackHeight = Math.min(100, stackHeight + 8); // STRICT CAP AT 100
+                    word.el.remove();
+                    activeWords.splice(i, 1);
+                    updateStack();
+                    setMonkeyMood('sad');
+
+                    if (stackHeight >= 100) {
+                        endGame();
+                    }
+                }
+            }
+        }
+
+        function updateStack() {
+            const maxStackPx = 200;
+            const currentStackPx = (stackHeight / 100) * maxStackPx;
+            stackEl.style.height = currentStackPx + 'px';
+            stackLevelEl.innerText = Math.round(stackHeight);
+        }
+
+        function setMonkeyMood(mood) {
+            monkeyMouth.classList.remove('happy', 'sad');
+            if (mood) monkeyMouth.classList.add(mood);
+            setTimeout(() => monkeyMouth.classList.remove('happy', 'sad'), 1000);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(spawnInterval);
+            clearInterval(gameLoop);
+            finalScoreEl.innerText = score;
+            endTitle.innerText = "Game Over!";
+            gameOverMessage.innerText = "The fruit pile reached the monkey's mouth! He ate too many words and got a tummy ache!";
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function winGame() {
+            gameRunning = false;
+            clearInterval(spawnInterval);
+            clearInterval(gameLoop);
+            finalScoreEl.innerText = score;
+            endTitle.innerText = "You Win!";
+            gameOverMessage.innerText = "You won! The monkey ate too many words and got a tummy ache!";
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function flashError() {
+            flashOverlay.classList.add('active');
+            setTimeout(() => flashOverlay.classList.remove('active'), 150);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+
+            if (e.key === 'Backspace') {
+                currentInput = currentInput.slice(0, -1);
+                updateWordHighlights();
+                return;
+            }
+
+            if (e.key.length === 1 && e.key.match(/[a-z]/i)) {
+                let nextChar = e.key.toLowerCase();
+                let nextInput = currentInput + nextChar;
+
+                let hasMatch = activeWords.some(w => w.text.startsWith(nextInput));
+
+                if (hasMatch) {
+                    currentInput = nextInput;
+                    
+                    let targetWord = activeWords.find(w => w.text === currentInput);
+                    if (targetWord) {
+                        score += targetWord.text.length * 10;
+                        scoreEl.innerText = score;
+                        
+                        targetWord.el.remove();
+                        activeWords = activeWords.filter(w => w !== targetWord);
+                        currentInput = ""; 
+                        
+                        setMonkeyMood('happy');
+
+                        // Check win condition
+                        if (score >= 2000) {
+                            winGame();
+                        }
+                    }
+                } else {
+                    currentInput = "";
+                    flashError();
+                }
+                
+                updateWordHighlights();
+            }
+        });
+
+        function updateWordHighlights() {
+            for (let word of activeWords) {
+                word.el.classList.remove('matching');
+                if (currentInput.length > 0 && word.text.startsWith(currentInput)) {
+                    word.el.classList.add('matching');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
