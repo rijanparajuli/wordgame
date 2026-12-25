@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jungle Word Catch v1.2.1</title>
+    <title>Jungle Word Catch v1.2.2</title>
     <style>
         body {
             margin: 0; padding: 0; background: #222;
@@ -25,27 +25,23 @@
             border: 4px solid #006400; border-radius: 15px; overflow: hidden; box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
         }
 
-        /* Background Elements */
         .sun { position: absolute; top: 40px; right: 60px; width: 60px; height: 60px; background: #FFD700; border-radius: 50%; box-shadow: 0 0 40px #FFD700; z-index: 1; }
         .tree { position: absolute; bottom: 0; z-index: 1; }
         .tree-trunk { width: 30px; height: 150px; background: #5C4033; margin: 0 auto; }
         .tree-leaves { width: 120px; height: 120px; background: #228B22; border-radius: 50%; position: relative; left: -45px; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2); }
         .bush { position: absolute; bottom: 0; width: 180px; height: 70px; background: #32CD32; border-radius: 50% 50% 0 0; z-index: 2; box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2); }
 
-        /* Rising Soil Layer */
         #soil-layer {
             position: absolute; bottom: 0; left: 0; width: 100%; height: 0;
             background: linear-gradient(180deg, #5d4037 0%, #3e2723 100%);
             z-index: 4; transition: height 0.4s ease-out;
             box-shadow: inset 0 10px 20px rgba(0,0,0,0.3);
         }
-        /* Grassy top edge for the soil */
         #soil-layer::before {
             content: ''; position: absolute; top: -15px; left: 0; width: 100%; height: 30px;
             background: #4caf50; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
         }
 
-        /* Monkey Wrapper (Rides the soil) */
         #monkey-wrapper {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
             width: 160px; height: 220px; z-index: 5; transition: bottom 0.4s ease-out;
@@ -68,7 +64,6 @@
         .monkey-mouth.sad { border-radius: 20px 20px 0 0; background: #333; bottom: 20px; }
         .monkey-mouth.happy { border-radius: 0 0 20px 20px; background: #ff6666; height: 25px; }
 
-        /* Falling Words */
         .word {
             position: absolute; font-size: 22px; font-weight: bold; padding: 8px 20px;
             border-radius: 30px; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
@@ -95,7 +90,6 @@
         #flash-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 0, 0, 0.2); pointer-events: none; opacity: 0; transition: opacity 0.1s; z-index: 50; }
         #flash-overlay.active { opacity: 1; }
 
-        /* Overlays */
         .overlay {
             position: absolute; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0, 50, 0, 0.9); display: flex; flex-direction: column;
@@ -145,10 +139,8 @@
         <div class="bush" style="left: -20px;"></div>
         <div class="bush" style="right: -40px; width: 200px;"></div>
 
-        <!-- Rising Soil -->
         <div id="soil-layer"></div>
         
-        <!-- Monkey (Rides the soil) -->
         <div id="monkey-wrapper">
             <div class="monkey">
                 <div class="monkey-body"><div class="monkey-belly"></div></div>
@@ -166,17 +158,18 @@
 
         <div id="flash-overlay"></div>
 
-        <!-- Start Screen -->
         <div id="start-screen" class="overlay">
             <h1>Jungle Word Catch</h1>
-            <div class="version-tag">v1.2.0</div>
+            <div class="version-tag">v1.2.2</div>
             <p>Type the falling fruits before they hit the ground! If you miss, the soil rises and shrinks your screen. Don't let it reach the top!</p>
-            <input type="text" id="player-name" class="name-input" placeholder="Enter your name" maxlength="12">
-            <p id="name-error" style="color: #ff4444; font-size: 16px; margin-top: -15px; margin-bottom: 15px; display: none;">Please enter a name!</p>
-            <button onclick="startGame()">Start Game</button>
+            
+            <!-- Added form wrapper and onkeypress for Enter key support -->
+            <form onsubmit="event.preventDefault(); startGame();" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                <input type="text" id="player-name" class="name-input" placeholder="Enter your name (optional)" maxlength="12" autocomplete="off">
+                <button type="button" onclick="startGame()">Start Game</button>
+            </form>
         </div>
 
-        <!-- Game Over Screen -->
         <div id="game-over-screen" class="overlay hidden">
             <h1>Game Over!</h1>
             <p id="game-over-message"></p>
@@ -192,65 +185,21 @@
 
     <script>
         const wordList = [
-            const wordList = [
-  "pneumonia", "quarantine", "blueprint", "xylophone", "backpack", "abduction", "keyboard", "flamethrower", "aquarium", "vortex",
-  "chocolate", "awkwardly", "algorithm", "zeppelin", "architecture", "bachelor", "hypothesis", "quartz", "camouflage", "jukebox",
-  "syndrome", "calibrate", "wolverine", "exaggerate", "bicycle", "phenomenon", "dinosaur", "labyrinth", "umbrella", "monarchy",
-  "snapshot", "abbreviate", "equinox", "juxtapose", "battery", "rhinestone", "vegetable", "horizon", "bizarre", "cascade",
-  "xenophobia", "footprint", "ambiguous", "whirlwind", "kitchen", "subterranean", "gyroscope", "paradox", "zoology", "catalyst",
-  "blackjack", "encyclopedia", "vacuum", "trapezoid", "hurricane", "microphone", "abyssal", "mosaic", "quicksilver", "backpacker",
-  "symmetry", "altitude", "jigsaw", "photograph", "oblique", "carnival", "waltz", "emerald", "syntax", "junction",
-  "parachuting", "zealot", "backbone", "orchestra", "sphinx", "ambergris", "telescope", "fjord", "glacier", "voyage",
-  "brisket", "chameleon", "quicksand", "notebook", "hexagon", "radiant", "bypasses", "mnemonic", "volcano", "alphabet",
-  "turbulence", "coyote", "knapsack", "silhouette", "xylem", "barricade", "phantom", "ozone", "journalist", "bravery",
-  "yakitori", "lantern", "aberration", "quartzite", "monolith", "swiftness", "hazard", "cinnamon", "jockey", "echoing",
-  "vigilance", "astronomy", "whiskey", "parapet", "zenith", "spectrum", "gallantry", "quizzical", "exotic", "boulder",
-  "magnetism", "yawning", "clarinet", "pyramids", "abruptly", "velvet", "octopus", "canyon", "juggernaut", "trilogy",
-  "whistle", "azimuth", "barometer", "xenon", "palace", "gargoyle", "quiver", "neptune", "chisel", "bramble",
-  "voyager", "inkwell", "jamboree", "abstract", "tornado", "hyacinth", "bazaar", "wombat", "culprit", "zealous",
-  "calendar", "phosphorus", "garnet", "quinine", "exile", "bulldog", "mirage", "yonder", "caterpillar", "jovial",
-  "briskly", "octagon", "whisper", "amethyst", "kaleidoscope", "vector", "balcony", "zephyr", "chronicle", "pioneer",
-  "gossip", "quorum", "nestled", "exquisite", "buffalo", "monsoon", "yield", "cider", "jubilant", "bronze",
-  "oasis", "whirlpool", "anchor", "knighthood", "verbatim", "banjo", "zesty", "citadel", "platoon", "gravity",
-  "quota", "noodle", "expedition", "bunker", "mural", "yogurt", "juncture", "brutal", "obelisk", "wildfire",
-  "apricot", "koala", "vanguard", "barrel", "zodiac", "cobalt", "plumber", "gremlin", "quilt", "novice",
-  "explosion", "burrow", "myth", "yucca", "cobra", "jester", "bubble", "odyssey", "wizardry", "archive",
-  "kraken", "vanity", "beacon", "zombie", "comet", "poetic", "grotesque", "quaint", "nursery", "exterior",
-  "bustle", "mystic", "coral", "jewel", "bucket", "omen", "wobble", "atlas", "kiosk", "vapor",
-  "beaver", "zonal", "cottage", "polar", "gullible", "quack", "nylon", "extract", "butter", "marrow",
-  "yodel", "cradle", "jingle", "budget", "opera", "wolfram", "avalanche", "kayak", "velour", "beetle",
-  "zoom", "crater", "pollen", "gypsy", "quail", "nymph", "eyebrow", "button", "mason", "yolk",
-  "crevice", "buffet", "orbit", "awning", "kennel", "venom", "bellow", "zither", "crimson", "ponder",
-  "habitat", "quake", "veranda", "bench", "zinnia", "crucial", "jolt", "bugle", "orchard", "woodland",
-  "azure", "kiln", "verdict", "beret", "zigzag", "crystal", "portal", "harbor", "qualify", "oboe",
-  "kimono", "vesper", "berry", "zloty", "cushion", "joust", "bulb", "organ", "woolen", "axiom",
-  "kindle", "vessel", "birch", "zone", "cypress", "poster", "harmony", "quality", "ocean", "kinetic",
-  "vestige", "bisect", "zucchetto", "dagger", "bulge", "origin", "wrestle", "badge", "kingdom", "veteran",
-  "bison", "zygote", "dahlia", "potion", "harvest", "quantum", "octave", "viaduct", "blade", "zany",
-  "dampen", "juggle", "bullet", "otter", "wrinkle", "ballet", "kitchen", "vibrate", "blame", "zebra",
-  "dancer", "pouch", "hatch", "quarry", "oddball", "kitten", "vicious", "blank", "daring", "junta",
-  "bumper", "outlaw", "wrist", "bamboo", "knack", "victim", "blast", "dazzle", "power", "haven",
-  "quart", "offbeat", "knead", "victory", "blaze", "debris", "juries", "bundle", "outlet", "writer",
-  "banner", "kneel", "video", "bleach", "zero", "decade", "prawn", "hazard", "quash", "officer",
-  "knife", "vigil", "bleed", "zest", "decent", "bungee", "output", "writing", "banquet", "knight",
-  "vigor", "blend", "zeta", "decoy", "praxis", "healer", "quaver", "ogre", "knit", "village",
-  "bless", "deduce", "bunker", "outset", "wrong", "baptism", "knob", "villain", "blight", "zinc",
-  "deed", "prayer", "health", "queen", "ointment", "knock", "vinegar", "blind", "zing", "defeat",
-  "buoy", "oval", "wrought", "barber", "knot", "vintage", "blink", "zion", "defect", "preach",
-  "hearth", "queer", "olive", "know", "viola", "bliss", "zipper", "defend", "burden", "oven",
-  "wryly", "barely", "knuckle", "violet", "bloat", "zircon", "defer", "price", "heaven", "quell",
-  "omega", "kudos", "viper", "blog", "define", "pride", "heavy", "query", "kyoto", "viral",
-  "bloom", "degree", "prime", "hedge", "quest", "once", "lace", "virus", "blot", "delay",
-  "print", "height", "queue", "onion", "ladle", "vision", "blow", "delete", "prism", "heir",
-  "quibble", "onset", "lair", "vista", "bluff", "delta", "probe", "helix", "quick", "ooze",
-  "lake", "vital", "blunt", "deluge", "proof", "hello", "quid", "opal", "lamb", "vivid",
-  "blur", "demand", "prose", "helmet", "quiet", "open", "lame", "vixen", "blush", "demise",
-  "proud", "helper", "quill", "lamp", "vocal", "board", "demo", "prove", "herald", "quip",
-  "optic", "lance", "vogue", "boast", "denial", "proxy", "herb", "quirk", "oral", "land",
-  "voice", "boat", "denote", "prune", "herd", "quit", "lane", "void", "bobcat", "dental",
-  "psalm", "hero", "quite", "order", "lapel", "volley", "bode", "depart", "pubic", "heron",
-  "lapse", "volt", "body", "depend", "pudgy", "hertz", "large", "volume", "boggy", "depict"
-];
+            "apple", "banana", "mango", "grape", "peach", "plum", "lemon", "melon", "berry", "papaya",
+            "coconut", "kiwi", "cherry", "guava", "lime", "orange", "pear", "fig", "date", "olive",
+            "run", "jump", "walk", "swim", "fly", "crawl", "hop", "skip", "dance", "sing",
+            "happy", "sad", "angry", "glad", "mad", "bad", "good", "great", "nice", "cool",
+            "dog", "cat", "bird", "fish", "lion", "tiger", "bear", "wolf", "fox", "deer",
+            "tree", "leaf", "branch", "root", "bark", "wood", "forest", "jungle", "vine", "moss",
+            "sun", "moon", "star", "sky", "cloud", "rain", "snow", "wind", "storm", "light",
+            "red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown",
+            "house", "car", "bus", "train", "plane", "boat", "ship", "bike", "truck", "road",
+            "book", "pen", "desk", "chair", "table", "lamp", "door", "window", "wall", "roof",
+            "food", "water", "milk", "bread", "rice", "meat", "egg", "cheese", "soup", "cake",
+            "play", "game", "toy", "ball", "doll", "block", "puzzle", "card", "race", "win",
+            "school", "class", "read", "write", "math", "test", "learn", "study", "think", "know",
+            "friend", "family", "mother", "father", "sister", "brother", "baby", "child", "boy", "girl",
+            "time", "day", "night", "morning", "evening", "week", "month", "year", "today", "now"
         ];
         
         const fruitColors = ["fruit-red", "fruit-yellow", "fruit-purple", "fruit-orange", "fruit-green", "fruit-pink"];
@@ -297,18 +246,12 @@
 
         function startGame() {
             const nameInput = document.getElementById('player-name');
-            const errorMsg = document.getElementById('name-error');
-                
+            
+            // Auto-fill "Player" if blank
             if (!nameInput.value.trim()) {
-            nameInput.style.border = "3px solid #ff4444";
-            errorMsg.style.display = 'block';
-            return;
-        }
-    
+                nameInput.value = "Player";
+            }
             nameInput.style.border = "3px solid #006400";
-            errorMsg.style.display = 'none';
-
-            document.getElementById('player-name').style.border = "3px solid #006400";
 
             activeWords = [];
             score = 0;
@@ -384,7 +327,7 @@
         function update() {
             if (!gameRunning) return;
             const areaHeight = gameArea.clientHeight;
-            const maxStackPx = areaHeight; // Soil can fill the entire screen
+            const maxStackPx = areaHeight; 
             const currentStackPx = (stackHeight / 100) * maxStackPx;
 
             for (let i = activeWords.length - 1; i >= 0; i--) {
@@ -392,7 +335,6 @@
                 word.y += dropSpeed;
                 word.el.style.top = word.y + 'px';
 
-                // Collision with the top of the rising soil
                 if (word.y + 40 >= areaHeight - currentStackPx) {
                     stackHeight = Math.min(100, stackHeight + 8);
                     word.el.remove();
@@ -409,7 +351,6 @@
             const maxStackPx = gameArea.clientHeight;
             const currentStackPx = (stackHeight / 100) * maxStackPx;
             soilLayer.style.height = currentStackPx + 'px';
-            // Monkey rides the soil
             monkeyWrapper.style.bottom = currentStackPx + 'px';
         }
 
@@ -431,7 +372,7 @@
         }
 
         function saveAndShowLeaderboard() {
-            const name = document.getElementById('player-name').value.trim() || "Anonymous";
+            const name = document.getElementById('player-name').value.trim() || "Player";
             const wpm = wpmEl.innerText;
             
             let leaderboard = JSON.parse(localStorage.getItem('jungleWordCatch_lb') || '[]');
@@ -519,3 +460,4 @@
     </script>
 </body>
 </html>
+```
