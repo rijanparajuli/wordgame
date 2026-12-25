@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="jungle">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jungle Word Catch v2.0.0</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Top UI Bar -->
+        <div id="ui-bar" class="hidden">
+            <div class="stat-box"><span class="stat-label">SCORE</span><span id="score">0</span></div>
+            <div class="stat-box"><span class="stat-label">ACCURACY</span><span id="accuracy">100%</span></div>
+            <div class="stat-box"><span class="stat-label">STREAK</span><span id="streak">0</span></div>
+            <div class="stat-box"><span class="stat-label">ROUND</span><span id="round-progress">0/15</span></div>
+            <div class="ui-controls">
+                <button id="mute-btn" class="icon-btn" title="Toggle Sound">🔇</button>
+                <button id="comfort-btn" class="icon-btn" title="Comfort Mode">🌿</button>
+                <button id="pause-btn" class="icon-btn" title="Pause (Esc)">⏸</button>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="game-area">
+            <div class="sun"></div>
+            <div class="tree" style="left: 20px;"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="tree" style="right: 40px; transform: scale(0.8);"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="bush" style="left: -20px;"></div>
+            <div class="bush" style="right: -40px; width: 200px;"></div>
+
+            <div id="soil-layer"></div>
+
+            <div id="monkey-wrapper">
+                <div class="monkey">
+                    <div class="monkey-body"><div class="monkey-belly"></div></div>
+                    <div class="monkey-head">
+                        <div class="monkey-ear ear-left"><div class="ear-inner"></div></div>
+                        <div class="monkey-ear ear-right"><div class="ear-inner"></div></div>
+                        <div class="monkey-face">
+                            <div class="monkey-eye eye-left"></div>
+                            <div class="monkey-eye eye-right"></div>
+                            <div class="monkey-mouth" id="monkey-mouth"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Round progress bar -->
+            <div id="round-bar" class="hidden"><div id="round-bar-fill"></div></div>
+
+            <!-- Focus lost pill -->
+            <div id="focus-pill" class="hidden">Click anywhere to keep typing</div>
+
+            <!-- Capslock indicator -->
+            <div id="capslock-indicator" class="hidden">⚠ Caps Lock is ON</div>
+
+            <div id="flash-overlay"></div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="overlay">
+            <h1>Jungle Word Catch</h1>
+            <div class="version-tag">v2.0.0</div>
+            <p>Type the falling fruits before they hit the ground. Miss too many and the soil rises!</p>
+
+            <input type="text" id="player-name" class="name-input" placeholder="Your name (optional)" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+            <div class="mode-select">
+                <button class="mode-btn" data-mode="15">15 Words</button>
+                <button class="mode-btn" data-mode="25">25 Words</button>
+                <button class="mode-btn" data-mode="endless">Endless</button>
+            </div>
+            <button id="daily-btn" class="secondary-btn">📅 Daily Challenge</button>
+
+            <div class="start-options">
+                <label class="toggle-label">
+                    <input type="checkbox" id="comfort-toggle"> Comfort Mode
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="mute-toggle" checked> Mute Sound
+                </label>
+            </div>
+
+            <button id="start-btn" class="primary-btn">Start Game</button>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-screen" class="overlay hidden">
+            <h1>Paused</h1>
+            <p>Take a breath. Press Esc or click Resume.</p>
+            <button id="resume-btn" class="primary-btn">Resume</button>
+            <button id="restart-from-pause" class="secondary-btn">Restart Round</button>
+        </div>
+
+        <!-- End-of-Round Card -->
+        <div id="end-screen" class="overlay hidden">
+            <h1 id="end-title">Round Complete!</h1>
+            <div class="summary-card">
+                <div class="vibe-title" id="vibe-title">Steady Hands</div>
+                <div class="summary-stats">
+                    <div class="summary-row"><span>Score</span><span id="end-score">0</span></div>
+                    <div class="summary-row"><span>Accuracy</span><span id="end-accuracy">0%</span></div>
+                    <div class="summary-row"><span>WPM</span><span id="end-wpm">0</span></div>
+                    <div class="summary-row"><span>Longest Streak</span><span id="end-streak">0</span></div>
+                    <div class="summary-row"><span>Mistakes</span><span id="end-mistakes">0</span></div>
+                </div>
+            </div>
+            <button id="share-btn" class="secondary-btn">🔗 Share Result</button>
+	    <div id="copy-confirm" class="copy-confirm hidden">Link copied to 		    clipboard!</div>
+            <div class="leaderboard">
+                <h3>🏆 Top 3 🏆</h3>
+                <div id="leaderboard-list"></div>
+            </div>
+            <button id="play-again-btn" class="primary-btn">Play Again</button>
+        </div>
+	<div id="shared-modal" class="overlay hidden">
+            <h1>Friend's Result</h1>
+            <div class="summary-card">
+                <div class="vibe-title" id="shared-name">A Friend</div>
+                <div class="summary-stats">
+                    <div class="summary-row"><span>Score</span><span id="shared-			score">0</span></div>
+                    <div class="summary-row"><span>WPM</span><span id="shared-				wpm">0</span></div>
+                    <div class="summary-row"><span>Accuracy</span><span id="shared-			acc">0%</span></div>
+                    <div class="summary-row"><span>Longest Streak</span><span 			id="shared-streak">0</span></div>
+                </div>
+            </div>
+            <button id="play-shared-btn" class="primary-btn">Play Yourself</button>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
